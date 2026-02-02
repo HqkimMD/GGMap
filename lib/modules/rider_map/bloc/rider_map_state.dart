@@ -15,6 +15,7 @@ enum CameraAction {
   centerOnRider,
   fitAllMarkers,
   followRider,
+  moveToSelectedPlace,
 }
 
 /// Location permission status
@@ -43,6 +44,14 @@ class RiderMapState extends Equatable {
   final LocationStatus locationStatus;
   final String? locationErrorMessage;
   
+  // Place search
+  final List<PlaceSearchResult> searchResults;
+  final PlaceSearchResult? selectedPlace;
+  final PlaceSearchResult? centerPinPlace;
+  final bool isSearching;
+  final bool isReverseGeocoding;
+  final String searchQuery;
+  
   // Display info
   final String estimatedTime;
   final String estimatedDistance;
@@ -60,6 +69,12 @@ class RiderMapState extends Equatable {
     this.isTrackingLocation = false,
     this.locationStatus = LocationStatus.initial,
     this.locationErrorMessage,
+    this.searchResults = const [],
+    this.selectedPlace,
+    this.centerPinPlace,
+    this.isSearching = false,
+    this.isReverseGeocoding = false,
+    this.searchQuery = '',
     this.estimatedTime = '8 mins',
     this.estimatedDistance = '1.2 km',
     this.cameraAction = CameraAction.none,
@@ -75,9 +90,17 @@ class RiderMapState extends Equatable {
     bool? isTrackingLocation,
     LocationStatus? locationStatus,
     String? locationErrorMessage,
+    List<PlaceSearchResult>? searchResults,
+    PlaceSearchResult? selectedPlace,
+    PlaceSearchResult? centerPinPlace,
+    bool? isSearching,
+    bool? isReverseGeocoding,
+    String? searchQuery,
     String? estimatedTime,
     String? estimatedDistance,
     CameraAction? cameraAction,
+    bool clearSelectedPlace = false,
+    bool clearCenterPinPlace = false,
   }) {
     return RiderMapState(
       riderPosition: riderPosition ?? this.riderPosition,
@@ -89,6 +112,12 @@ class RiderMapState extends Equatable {
       isTrackingLocation: isTrackingLocation ?? this.isTrackingLocation,
       locationStatus: locationStatus ?? this.locationStatus,
       locationErrorMessage: locationErrorMessage ?? this.locationErrorMessage,
+      searchResults: searchResults ?? this.searchResults,
+      selectedPlace: clearSelectedPlace ? null : (selectedPlace ?? this.selectedPlace),
+      centerPinPlace: clearCenterPinPlace ? null : (centerPinPlace ?? this.centerPinPlace),
+      isSearching: isSearching ?? this.isSearching,
+      isReverseGeocoding: isReverseGeocoding ?? this.isReverseGeocoding,
+      searchQuery: searchQuery ?? this.searchQuery,
       estimatedTime: estimatedTime ?? this.estimatedTime,
       estimatedDistance: estimatedDistance ?? this.estimatedDistance,
       cameraAction: cameraAction ?? CameraAction.none,
@@ -106,6 +135,12 @@ class RiderMapState extends Equatable {
         isTrackingLocation,
         locationStatus,
         locationErrorMessage,
+        searchResults,
+        selectedPlace,
+        centerPinPlace,
+        isSearching,
+        isReverseGeocoding,
+        searchQuery,
         estimatedTime,
         estimatedDistance,
         cameraAction,

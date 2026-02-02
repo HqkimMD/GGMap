@@ -7,6 +7,8 @@ import 'package:rider_map_poc/modules/rider_map/data/mock_route_data.dart';
 import 'package:rider_map_poc/modules/rider_map/widgets/map_control_buttons.dart';
 import 'package:rider_map_poc/modules/rider_map/widgets/rider_info_card.dart';
 import 'package:rider_map_poc/modules/rider_map/widgets/rider_map_widget.dart';
+import 'package:rider_map_poc/modules/rider_map/widgets/place_search_bar.dart';
+import 'package:rider_map_poc/modules/rider_map/widgets/center_pin_widget.dart';
 
 class RiderMapPage extends StatefulWidget {
   const RiderMapPage({super.key});
@@ -58,6 +60,13 @@ class _RiderMapPageState extends State<RiderMapPage> {
         break;
       case CameraAction.fitAllMarkers:
         _fitAllMarkers(state);
+        break;
+      case CameraAction.moveToSelectedPlace:
+        if (state.selectedPlace != null) {
+          _mapController!.animateCamera(
+            CameraUpdate.newLatLngZoom(state.selectedPlace!.location, 16),
+          );
+        }
         break;
       case CameraAction.none:
         break;
@@ -140,29 +149,59 @@ class _RiderMapPageState extends State<RiderMapPage> {
                     _mapController = controller;
                     bloc.add(const MapControllerReady());
                   },
+                  onCameraMove: (position) {
+                    // Dispatch event when camera moves
+                    bloc.add(OnCameraMoved(position.target));
+                  },
                 ),
 
-                // Rider Info Card (Bottom)
+                // Center Pin Widget (stays in middle of map)
+                CenterPinWidget(
+                  isLoading: state.isReverseGeocoding,
+                ),
+
+                // Place Search Bar (Top)
                 Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 24,
-                  child: RiderInfoCard(
-                    riderStatus: state.riderStatus,
-                    estimatedTime: state.estimatedTime,
-                    estimatedDistance: state.estimatedDistance,
-                    isSimulationRunning: state.isSimulationRunning,
-                    onStartSimulation: () {
-                      bloc.add(const StartRiderSimulation());
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: PlaceSearchBar(
+                    initialQuery: state.searchQuery,
+                    searchResults: state.searchResults,
+                    isLoading: state.isSearching,
+                    onQueryChanged: (query) {
+                      bloc.add(SearchPlaces(query));
                     },
-                    onStopSimulation: () {
-                      bloc.add(const StopRiderSimulation());
+                    onPlaceSelected: (placeId) {
+                      bloc.add(SelectPlace(placeId));
                     },
-                    onCenterRider: () {
-                      bloc.add(const CenterOnRider());
+                    onClearSearch: () {
+                      bloc.add(const ClearSearch());
                     },
                   ),
                 ),
+
+                // Rider Info Card (Bottom)
+                // Positioned(
+                //   left: 16,
+                //   right: 16,
+                //   bottom: 24,
+                //   child: RiderInfoCard(
+                //     riderStatus: state.riderStatus,
+                //     estimatedTime: state.estimatedTime,
+                //     estimatedDistance: state.estimatedDistance,
+                //     isSimulationRunning: state.isSimulationRunning,
+                //     onStartSimulation: () {
+                //       bloc.add(const StartRiderSimulation());
+                //     },
+                //     onStopSimulation: () {
+                //       bloc.add(const StopRiderSimulation());
+                //     },
+                //     onCenterRider: () {
+                //       bloc.add(const CenterOnRider());
+                //     },
+                //   ),
+                // ),
 
                 // Map Control Buttons (Right side)
                 Positioned(
@@ -182,15 +221,15 @@ class _RiderMapPageState extends State<RiderMapPage> {
                   ),
                 ),
 
-                // Status Badge (Top Center)
-                Positioned(
-                  top: 16,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: _StatusBadge(status: state.riderStatus),
-                  ),
-                ),
+                // // Status Badge (Top Center)
+                // Positioned(
+                //   top: 16,
+                //   left: 0,
+                //   right: 0,
+                //   child: Center(
+                //     child: _StatusBadge(status: state.riderStatus),
+                //   ),
+                // ),
               ],
             );
           },

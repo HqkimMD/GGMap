@@ -81,3 +81,61 @@ class MapControllerReady extends RiderMapEvent {
 class ResetCameraAction extends RiderMapEvent {
   const ResetCameraAction();
 }
+
+/// Search for places
+class SearchPlaces extends RiderMapEvent {
+  final String query;
+
+  const SearchPlaces(this.query);
+
+  @override
+  List<Object?> get props => [query];
+}
+
+/// Select a place from search results
+class SelectPlace extends RiderMapEvent {
+  final String placeId;
+
+  const SelectPlace(this.placeId);
+
+  @override
+  List<Object?> get props => [placeId];
+}
+
+/// Clear search results
+class ClearSearch extends RiderMapEvent {
+  const ClearSearch();
+}
+
+/// Camera moved - trigger reverse geocode for center position
+class OnCameraMoved extends RiderMapEvent {
+  final LatLng centerPosition;
+
+  const OnCameraMoved(this.centerPosition);
+
+  @override
+  List<Object?> get props => [centerPosition];
+}
+
+/// Confirm pin location
+class ConfirmPinLocation extends RiderMapEvent {
+  const ConfirmPinLocation();
+}
+
+// Internal Events for debounced operations
+class _ExecuteSearch extends RiderMapEvent {
+  final String query;
+  const _ExecuteSearch(this.query);
+  
+  @override
+  List<Object?> get props => [query];
+}
+
+class _ExecuteReverseGeocode extends RiderMapEvent {
+  final LatLng position;
+  const _ExecuteReverseGeocode(this.position);
+  
+  @override
+  List<Object?> get props => [position];
+}
+

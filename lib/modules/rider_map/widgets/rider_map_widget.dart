@@ -101,6 +101,7 @@ class RiderMapWidget extends StatefulWidget {
   final int currentRouteIndex;
   final List<LatLng> routePoints;
   final void Function(GoogleMapController) onMapCreated;
+  final void Function(CameraPosition)? onCameraMove;
 
   const RiderMapWidget({
     super.key,
@@ -108,6 +109,7 @@ class RiderMapWidget extends StatefulWidget {
     required this.currentRouteIndex,
     required this.routePoints,
     required this.onMapCreated,
+    this.onCameraMove,
   });
 
   @override
@@ -132,6 +134,7 @@ class _RiderMapWidgetState extends State<RiderMapWidget> {
       zoomControlsEnabled: false,
       mapToolbarEnabled: false,
       onMapCreated: widget.onMapCreated,
+      onCameraMove: widget.onCameraMove,
     );
   }
 

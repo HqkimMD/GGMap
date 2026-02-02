@@ -11,6 +11,7 @@
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:hive_flutter/adapters.dart' as _i744;
+import 'package:http/http.dart' as _i519;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:rider_map_poc/core/di/register_module.dart' as _i554;
 import 'package:rider_map_poc/data/local/hive/hive_encryption.dart' as _i324;
@@ -30,6 +31,8 @@ import 'package:rider_map_poc/data/services/permission_status/app_permission_sta
     as _i161;
 import 'package:rider_map_poc/modules/rider_map/bloc/rider_map_bloc.dart'
     as _i916;
+import 'package:rider_map_poc/modules/rider_map/data/google_maps_api_service.dart'
+    as _i187;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -47,9 +50,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(() => registerModule.dio);
     gh.lazySingleton<_i610.HiveOperation<_i598.AppPermissionStatus>>(
         () => registerModule.appPermissionStatusHiveOperation);
+    gh.lazySingleton<_i519.Client>(() => registerModule.httpClient);
     gh.factory<_i197.GeolocatorService>(() => _i877.GeolocatorServiceImpl());
-    gh.factory<_i916.RiderMapBloc>(
-        () => _i916.RiderMapBloc(gh<_i197.GeolocatorService>()));
+    gh.lazySingleton<String>(
+      () => registerModule.googleMapsApiKey,
+      instanceName: 'googleMapsApiKey',
+    );
     gh.lazySingleton<_i950.PrimitiveDatabase<dynamic>>(
         () => registerModule.secureStorageManager);
     gh.factory<_i537.AppPermissionStatusService>(() =>
@@ -66,6 +72,15 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i744.HiveInterface>(),
           gh<_i950.PrimitiveDatabase<dynamic>>(),
           hiveEncryption: hiveEncryption,
+        ));
+    gh.lazySingleton<_i187.GoogleMapsApiService>(
+        () => _i187.GoogleMapsApiService(
+              apiKey: gh<String>(instanceName: 'googleMapsApiKey'),
+              client: gh<_i519.Client>(),
+            ));
+    gh.factory<_i916.RiderMapBloc>(() => _i916.RiderMapBloc(
+          gh<_i197.GeolocatorService>(),
+          gh<_i187.GoogleMapsApiService>(),
         ));
     gh.lazySingleton<_i324.HiveEncryption>(() => _i324.HiveEncryption(
           gh<_i744.HiveInterface>(),
