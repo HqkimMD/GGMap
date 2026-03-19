@@ -41,7 +41,7 @@ abstract class RegisterModule {
   String get googleMapsApiKey {
     // TODO: Replace with your actual API key or load from environment
     const apiKey = String.fromEnvironment('GOOGLE_MAPS_API_KEY', 
-      defaultValue: 'AIzaSyDKonVXeYFrQHl1FV5HCpmIQB67Z97WwiQ');
+      defaultValue: '');
     return apiKey;
   }
 
